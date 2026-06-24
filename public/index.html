@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de Gestión Académica - Peticiones del Sistema">
+    <title>Sistema de Gestión Académica | Peticiones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- Header -->
+    <header class="header" id="main-header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <span class="logo-text">Sistema Académico</span>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-tab="dashboard" id="nav-dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                    Dashboard
+                </button>
+                <button class="nav-btn" data-tab="peticion1" id="nav-peticion1">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+                    Petición 1
+                </button>
+                <button class="nav-btn" data-tab="peticion2" id="nav-peticion2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                    Petición 2
+                </button>
+                <button class="nav-btn" data-tab="peticion3" id="nav-peticion3">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                    Petición 3
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- ========== DASHBOARD ========== -->
+        <section class="tab-content active" id="tab-dashboard">
+            <div class="page-header">
+                <div class="page-header-top">
+                    <div>
+                        <h1>Panel de Control</h1>
+                        <p class="page-subtitle">Sistema de Gestión de Peticiones Académicas — Prisma ORM + SQLite</p>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <span class="badge badge-purple badge-lg">📦 SQLite</span>
+                        <button class="btn btn-reset" id="btn-reset-db" onclick="resetDatabase()" title="Reiniciar base de datos">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 105.64-11.36L1 10"/></svg>
+                            Reiniciar BD
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card stat-card-purple" id="stat-carreras">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="count-carreras">0</span>
+                        <span class="stat-label">Carreras</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-card-blue" id="stat-materias">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="count-materias">0</span>
+                        <span class="stat-label">Materias</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-card-green" id="stat-estudiantes">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="count-estudiantes">0</span>
+                        <span class="stat-label">Estudiantes</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-card-orange" id="stat-labs">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="count-labs">0</span>
+                        <span class="stat-label">Laboratorios</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h2>Flujo de Peticiones</h2>
+                        <span class="badge badge-info">Proceso</span>
+                    </div>
+                    <div class="flow-diagram">
+                        <div class="flow-step flow-step-1" id="flow-pet1">
+                            <div class="flow-number">1</div>
+                            <div class="flow-info">
+                                <h3>Registro de Carrera y Materias</h3>
+                                <p>Crear la carrera con sus materias asignadas</p>
+                            </div>
+                            <div class="flow-status" id="flow-status-1">Pendiente</div>
+                        </div>
+                        <div class="flow-connector">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                        </div>
+                        <div class="flow-step flow-step-2" id="flow-pet2">
+                            <div class="flow-number">2</div>
+                            <div class="flow-info">
+                                <h3>Ciclo, Estudiantes y Matrículas</h3>
+                                <p>Registrar ciclo activo, estudiantes y matrículas</p>
+                            </div>
+                            <div class="flow-status" id="flow-status-2">Pendiente</div>
+                        </div>
+                        <div class="flow-connector">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                        </div>
+                        <div class="flow-step flow-step-3" id="flow-pet3">
+                            <div class="flow-number">3</div>
+                            <div class="flow-info">
+                                <h3>Asignación de Laboratorios</h3>
+                                <p>Asignar laboratorios verificando dependencias</p>
+                            </div>
+                            <div class="flow-status" id="flow-status-3">Pendiente</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h2>Registro de Actividad</h2>
+                        <span class="badge badge-success">En vivo</span>
+                    </div>
+                    <div class="activity-log" id="activity-log">
+                        <div class="log-entry log-info">
+                            <span class="log-time">Ahora</span>
+                            <span class="log-message">Sistema iniciado correctamente</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== PETICIÓN 1 ========== -->
+        <section class="tab-content" id="tab-peticion1">
+            <div class="page-header">
+                <div class="page-header-top">
+                    <div>
+                        <h1>Petición 1 — Registro de Carrera</h1>
+                        <p class="page-subtitle">Crear carrera "Desarrollo de Software" con materias: Programación 1, Programación 2, Base de Datos</p>
+                    </div>
+                    <span class="badge badge-purple badge-lg">Carrera & Materias</span>
+                </div>
+            </div>
+
+            <div class="petition-layout">
+                <!-- Request Panel -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h2>Parámetros de la Petición</h2>
+                    </div>
+                    <div class="request-params">
+                        <div class="param-group">
+                            <label class="param-label">Carrera</label>
+                            <div class="param-value-display">
+                                <span class="param-tag tag-purple">Desarrollo de Software</span>
+                            </div>
+                        </div>
+                        <div class="param-group">
+                            <label class="param-label">Materias a Registrar</label>
+                            <div class="param-value-display">
+                                <span class="param-tag tag-blue">Programación 1</span>
+                                <span class="param-tag tag-blue">Programación 2</span>
+                                <span class="param-tag tag-blue">Base de Datos</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-primary btn-glow" id="btn-ejecutar-pet1" onclick="ejecutarPeticion1()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            Ejecutar Petición 1
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Response Panel -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h2>Respuesta del Sistema</h2>
+                        <div class="response-status" id="pet1-status">
+                            <span class="status-dot"></span>
+                            En espera
+                        </div>
+                    </div>
+                    <div class="response-body" id="pet1-response">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                            <p>Ejecuta la petición para ver los resultados</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data View -->
+            <div class="card glass-card" id="pet1-data-card" style="display:none;">
+                <div class="card-header">
+                    <h2>Datos Registrados</h2>
+                    <span class="badge badge-success">SQLite</span>
+                </div>
+                <div class="data-tables">
+                    <div class="mini-table">
+                        <h3>Carrera</h3>
+                        <table id="table-carreras">
+                            <thead><tr><th>ID</th><th>Nombre</th><th>Estado</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="mini-table">
+                        <h3>Materias</h3>
+                        <table id="table-materias">
+                            <thead><tr><th>ID</th><th>Nombre</th><th>Carrera</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== PETICIÓN 2 ========== -->
+        <section class="tab-content" id="tab-peticion2">
+            <div class="page-header">
+                <div class="page-header-top">
+                    <div>
+                        <h1>Petición 2 — Ciclo, Estudiantes y Matrículas</h1>
+                        <p class="page-subtitle">Verificar existencia de carrera, registrar ciclo 2026-2027, estudiantes, matrículas activas y asignación de lugar</p>
+                    </div>
+                    <span class="badge badge-blue badge-lg">Ciclo & Matrículas</span>
+                </div>
+            </div>
+
+            <div class="petition-layout">
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h2>Parámetros de la Petición</h2>
+                    </div>
+                    <div class="request-params">
+                        <div class="param-group">
+                            <label class="param-label">Ciclo Lectivo</label>
+                            <div class="param-value-display">
+                                <span class="param-tag tag-green">2026-2027</span>
+                                <span class="param-tag tag-success">Activo</span>
+                            </div>
+                        </div>
+                        <div class="param-group">
+                            <label class="param-label">Validaciones Previas</label>
+                            <div class="validation-checks">
+                                <div class="check-item" id="check-carrera-existe">
+                                    <span class="check-icon pending">⏳</span>
+                                    <span>Carrera: Existe</span>
+                                </div>
+                                <div class="check-item" id="check-estudiantes-existen">
+                                    <span class="check-icon pending">⏳</span>
+                                    <span>Estudiantes: Existen</span>
+                                </div>
+                                <div class="check-item" id="check-matriculas-activas">
+                                    <span class="check-icon pending">⏳</span>
+                                    <span>Matrículas: Activas</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="param-group">
+                            <label class="param-label">Acción</label>
+                            <div class="param-value-display">
+                                <span class="param-tag tag-orange">Asignación de Lugar</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-primary btn-glow" id="btn-ejecutar-pet2" onclick="ejecutarPeticion2()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            Ejecutar Petición 2
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h2>Respuesta del Sistema</h2>
+                        <div class="response-status" id="pet2-status">
+                            <span class="status-dot"></span>
+                            En espera
+                        </div>
+                    </div>
+                    <div class="response-body" id="pet2-response">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                            <p>Ejecuta la petición para ver los resultados</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card glass-card" id="pet2-data-card" style="display:none;">
+                <div class="card-header">
+                    <h2>Datos Registrados</h2>
+                    <span class="badge badge-success">SQLite</span>
+                </div>
+                <div class="data-tables">
+                    <div class="mini-table">
+                        <h3>Ciclo Lectivo</h3>
+                        <table id="table-ciclos">
+                            <thead><tr><th>ID</th><th>Período</th><th>Estado</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="mini-table">
+                        <h3>Estudiantes</h3>
+                        <table id="table-estudiantes">
+                            <thead><tr><th>ID</th><th>Nombre</th><th>Carrera</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="mini-table">
+                        <h3>Matrículas</h3>
+                        <table id="table-matriculas">
+                            <thead><tr><th>ID</th><th>Estudiante</th><th>Ciclo</th><th>Estado</th><th>Lugar</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== PETICIÓN 3 ========== -->
+        <section class="tab-content" id="tab-peticion3">
+            <div class="page-header">
+                <div class="page-header-top">
+                    <div>
+                        <h1>Petición 3 — Asignación de Laboratorios</h1>
+                        <p class="page-subtitle">Asignar laboratorios verificando ciclo activo, matrículas activas y existencia de materias</p>
+                    </div>
+                    <span class="badge badge-orange badge-lg">Laboratorios</span>
+                </div>
+            </div>
+
+            <div class="petition-layout">
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h2>Parámetros de la Petición</h2>
+                    </div>
+                    <div class="request-params">
+                        <div class="param-group">
+                            <label class="param-label">Acción</label>
+                            <div class="param-value-display">
+                                <span class="param-tag tag-orange">Asignar Laboratorios</span>
+                            </div>
+                        </div>
+                        <div class="param-group">
+                            <label class="param-label">Validaciones Previas</label>
+                            <div class="validation-checks">
+                                <div class="check-item" id="check-ciclo-existe">
+                                    <span class="check-icon pending">⏳</span>
+                                    <span>Ciclo: Existe y Activo</span>
+                                </div>
+                                <div class="check-item" id="check-mat-existe">
+                                    <span class="check-icon pending">⏳</span>
+                                    <span>Matrículas: Existen y Activas</span>
+                                </div>
+                                <div class="check-item" id="check-materia-existe">
+                                    <span class="check-icon pending">⏳</span>
+                                    <span>Materias: Existen</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-primary btn-glow" id="btn-ejecutar-pet3" onclick="ejecutarPeticion3()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            Ejecutar Petición 3
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h2>Respuesta del Sistema</h2>
+                        <div class="response-status" id="pet3-status">
+                            <span class="status-dot"></span>
+                            En espera
+                        </div>
+                    </div>
+                    <div class="response-body" id="pet3-response">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                            <p>Ejecuta la petición para ver los resultados</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card glass-card" id="pet3-data-card" style="display:none;">
+                <div class="card-header">
+                    <h2>Asignaciones de Laboratorio</h2>
+                    <span class="badge badge-success">SQLite</span>
+                </div>
+                <div class="data-tables">
+                    <div class="mini-table">
+                        <h3>Laboratorios Asignados</h3>
+                        <table id="table-laboratorios">
+                            <thead><tr><th>ID</th><th>Laboratorio</th><th>Materia</th><th>Ciclo</th><th>Capacidad</th><th>Estado</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+// Esquema Prisma - Sistema de Gestión Académica
+// Base de datos: SQLite
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Carrera {
+  id          Int          @id @default(autoincrement())
+  nombre      String       @unique
+  estado      String       @default("Activa")
+  creadoEn    DateTime     @default(now())
+  materias    Materia[]
+  estudiantes Estudiante[]
+}
+
+model Materia {
+  id           Int                    @id @default(autoincrement())
+  nombre       String
+  carreraId    Int
+  carrera      Carrera                @relation(fields: [carreraId], references: [id])
+  asignaciones AsignacionLaboratorio[]
+
+  @@unique([nombre, carreraId])
+}
+
+model Ciclo {
+  id          Int                    @id @default(autoincrement())
+  periodo     String                 @unique
+  estado      String                 @default("Activo")
+  fechaInicio String
+  fechaFin    String
+  creadoEn    DateTime               @default(now())
+  matriculas  Matricula[]
+  asignaciones AsignacionLaboratorio[]
+}
+
+model Estudiante {
+  id         Int         @id @default(autoincrement())
+  nombre     String
+  carreraId  Int
+  carrera    Carrera     @relation(fields: [carreraId], references: [id])
+  creadoEn   DateTime    @default(now())
+  matriculas Matricula[]
+}
+
+model Matricula {
+  id           Int      @id @default(autoincrement())
+  estudianteId Int
+  cicloId      Int
+  estado       String   @default("Activa")
+  lugar        String
+  creadoEn     DateTime @default(now())
+  estudiante   Estudiante @relation(fields: [estudianteId], references: [id])
+  ciclo        Ciclo      @relation(fields: [cicloId], references: [id])
+
+  @@unique([estudianteId, cicloId])
+}
+
+model AsignacionLaboratorio {
+  id          Int      @id @default(autoincrement())
+  laboratorio String
+  materiaId   Int
+  cicloId     Int
+  capacidad   Int
+  estado      String   @default("Asignado")
+  creadoEn    DateTime @default(now())
+  materia     Materia  @relation(fields: [materiaId], references: [id])
+  ciclo       Ciclo    @relation(fields: [cicloId], references: [id])
+
+  @@unique([materiaId, cicloId])
+}
