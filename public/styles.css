@@ -329,6 +329,24 @@ body {
     gap: var(--space-xl);
 }
 
+.review-note {
+    margin-bottom: var(--space-xl);
+    padding: 14px 18px;
+    border: 1px solid #c4b5fd;
+    border-radius: var(--radius-lg);
+    background: #f5f3ff;
+    color: var(--text-primary);
+    line-height: 1.55;
+}
+
+.review-note code {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #ede9fe;
+    color: #5b21b6;
+    font-weight: 700;
+}
+
 /* ============================================
    CLEAN CARDS (Replaces Glass Cards)
    ============================================ */

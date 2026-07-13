@@ -72,6 +72,13 @@
                 </div>
             </div>
 
+            <div class="review-note">
+                <strong>Revisión del código:</strong>
+                empiece por <code>README.md</code> y luego abra <code>peticiones.js</code>.
+                La carpeta <code>prisma/</code> contiene el esquema, las migraciones y la base SQLite local;
+                no contiene la lógica de las peticiones.
+            </div>
+
             <div class="stats-grid">
                 <div class="stat-card stat-card-purple" id="stat-carreras">
                     <div class="stat-icon">
@@ -277,19 +284,19 @@
                             </div>
                         </div>
                         <div class="param-group">
-                            <label class="param-label">Validaciones Previas</label>
+                            <label class="param-label">Comprobaciones al Finalizar</label>
                             <div class="validation-checks">
                                 <div class="check-item" id="check-carrera-existe">
                                     <span class="check-icon pending">⏳</span>
-                                    <span>Carrera: Existe</span>
+                                    <span>Carrera: Existe (validación previa)</span>
                                 </div>
                                 <div class="check-item" id="check-estudiantes-existen">
                                     <span class="check-icon pending">⏳</span>
-                                    <span>Estudiantes: Existen</span>
+                                    <span>Estudiantes: Existen en la carrera</span>
                                 </div>
                                 <div class="check-item" id="check-matriculas-activas">
                                     <span class="check-icon pending">⏳</span>
-                                    <span>Matrículas: Activas</span>
+                                    <span>Matrículas: Activas y con lugar</span>
                                 </div>
                             </div>
                         </div>
