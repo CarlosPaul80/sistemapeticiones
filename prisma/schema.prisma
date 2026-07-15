@@ -1,5 +1,5 @@
 // MODELO DE BASE DE DATOS (no contiene la lógica de las peticiones).
-// La lógica y las transacciones están en ../peticiones.js.
+// Las reglas están en ../src/peticiones/application/services/peticiones.service.ts.
 
 generator client {
   provider = "prisma-client-js"
