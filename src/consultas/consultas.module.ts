@@ -9,16 +9,11 @@ import { ConsultasService } from './application/services/consultas.service';
   imports: [PrismaModule],
   controllers: [ConsultasController],
   providers: [
+    ConsultasService,
     PrismaConsultasAdapter,
     {
       provide: ConsultaAcademicaPort,
       useExisting: PrismaConsultasAdapter,
-    },
-    {
-      provide: ConsultasService,
-      inject: [ConsultaAcademicaPort],
-      useFactory: (consultas: ConsultaAcademicaPort) =>
-        new ConsultasService(consultas),
     },
   ],
   exports: [ConsultasService],

@@ -15,6 +15,12 @@ La lógica completa está dentro de `src/`. Para revisarla rápidamente, siga es
 
 El controlador no contiene reglas de negocio y el servicio no importa Prisma. Esa separación permite comprobar la arquitectura hexagonal directamente.
 
+Material de revisión y demostración:
+
+- [`POSTMAN_GUIDE.md`](./POSTMAN_GUIDE.md): flujo exacto, errores esperados y resultados finales.
+- [`DATABASE_GRAPH.md`](./DATABASE_GRAPH.md): diagrama ER, arquitectura y flujo de las tres transacciones.
+- `GET /`: catálogo JSON de tecnologías, endpoints y archivos clave.
+
 ## Peticiones de la consigna
 
 | Petición | Precondición | Trabajo transaccional | Resultado |
@@ -89,18 +95,23 @@ npm run start:dev
 npm run typecheck
 npm run build
 npm test
+npm run test:unit
+npm run test:e2e
 npm run db:studio
 ```
 
-Las pruebas comprueban precondiciones, respuestas HTTP 422, ejecución completa, relaciones e idempotencia al repetir cada petición.
+Las pruebas comprueban precondiciones, respuestas HTTP 422, rollback real, ejecución completa, relaciones e idempotencia al repetir cada petición.
 
 ## Endpoints
 
+- `GET /`
 - `POST /api/peticion1`
 - `POST /api/peticion2`
 - `POST /api/peticion3`
 - `GET /api/data/:entidad`
 - `GET /api/stats`
 - `DELETE /api/reset`
+
+Los tres `POST` no reciben body porque la consigna define datos fijos. Esos datos están tipados y centralizados en `src/peticiones/domain/constants/datos-tarea.ts`; por eso no se agregan DTOs de entrada artificiales.
 
 Los nombres de estudiantes, fechas, lugares y capacidades son constantes deterministas del prototipo: el PDF exige esos datos, pero no fija sus valores concretos.

@@ -12,6 +12,7 @@
     "start:dev": "npm run db:setup && nest start --watch",
     "start:prod": "node dist/main",
     "test": "npm run db:setup && jest --runInBand",
+    "test:unit": "jest --runInBand test/peticiones.service.spec.ts",
     "test:e2e": "npm run db:setup && jest --runInBand --testPathPattern=e2e",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset --force",
@@ -27,6 +28,9 @@
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@nestjs/common": "^11.1.28",
     "@nestjs/core": "^11.1.28",

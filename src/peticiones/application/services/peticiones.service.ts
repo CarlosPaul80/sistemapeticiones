@@ -1,3 +1,4 @@
+import { Injectable } from '@nestjs/common';
 import { DATOS_TAREA } from '../../domain/constants/datos-tarea';
 import {
   Carrera,
@@ -23,6 +24,7 @@ import { UnidadTrabajoPort } from '../ports/out/unidad-trabajo.port';
  * Este servicio contiene las reglas de las tres peticiones. No importa Nest,
  * Prisma ni SQLite: solo depende de los puertos de la aplicación.
  */
+@Injectable()
 export class PeticionesService extends PeticionesUseCase {
   constructor(private readonly unidadTrabajo: UnidadTrabajoPort) {
     super();

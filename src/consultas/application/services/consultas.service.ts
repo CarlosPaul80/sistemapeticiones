@@ -1,3 +1,4 @@
+import { Injectable } from '@nestjs/common';
 import {
   DatosEntidad,
   EstadisticasAcademicas,
@@ -5,6 +6,7 @@ import {
 } from '../../domain/models/consulta.models';
 import { ConsultaAcademicaPort } from '../ports/out/consulta-academica.port';
 
+@Injectable()
 export class ConsultasService {
   constructor(private readonly consultas: ConsultaAcademicaPort) {}
 

@@ -15,11 +15,10 @@ import { PeticionesService } from './application/services/peticiones.service';
       provide: UnidadTrabajoPort,
       useExisting: PrismaUnidadTrabajoAdapter,
     },
+    PeticionesService,
     {
       provide: PeticionesUseCase,
-      inject: [UnidadTrabajoPort],
-      useFactory: (unidadTrabajo: UnidadTrabajoPort) =>
-        new PeticionesService(unidadTrabajo),
+      useExisting: PeticionesService,
     },
   ],
   exports: [PeticionesUseCase],

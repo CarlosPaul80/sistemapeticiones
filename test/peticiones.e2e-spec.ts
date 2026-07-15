@@ -2,6 +2,8 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
+import { PrismaUnidadTrabajoAdapter } from '../src/peticiones/adapters/out/prisma/prisma-unidad-trabajo.adapter';
+import { PrismaService } from '../src/shared/infrastructure/prisma/prisma.service';
 
 describe('Sistema de peticiones (e2e)', () => {
   let app: INestApplication;
@@ -20,8 +22,33 @@ describe('Sistema de peticiones (e2e)', () => {
     await app.close();
   });
 
+  it('revierte toda la transacción cuando ocurre un error', async () => {
+    const prisma = app.get(PrismaService);
+    const unidadTrabajo = new PrismaUnidadTrabajoAdapter(prisma);
+    const nombre = 'Carrera temporal para rollback';
+
+    await expect(
+      unidadTrabajo.ejecutar(async (repositorio) => {
+        await repositorio.guardarCarrera(nombre, 'Activa');
+        throw new Error('Fallo provocado por la prueba');
+      }),
+    ).rejects.toThrow('Fallo provocado por la prueba');
+
+    await expect(
+      prisma.carrera.findUnique({ where: { nombre } }),
+    ).resolves.toBeNull();
+  });
+
   it('cumple P1, P2 y P3 en orden, con precondiciones e idempotencia', async () => {
     const servidor = app.getHttpServer();
+    const informacion = await request(servidor).get('/').expect(200);
+    expect(informacion.body.tecnologias).toContain('Arquitectura Hexagonal');
+    expect(informacion.body.flujo).toEqual([
+      '1. POST /api/peticion1',
+      '2. POST /api/peticion2',
+      '3. POST /api/peticion3',
+    ]);
+
     await request(servidor).delete('/api/reset').expect(200);
 
     const p2SinCarrera = await request(servidor)
