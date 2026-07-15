@@ -1,71 +1,117 @@
 # Sistema de Peticiones Académicas
 
+Backend exclusivo en **NestJS + TypeScript + arquitectura hexagonal**, con Prisma ORM y SQLite. Se conserva el modelo relacional de la tarea y se mantienen los requisitos funcionales de las tres peticiones del PDF. No incluye interfaz; todo el código fuente de la aplicación es TypeScript.
+
 ## Profesor: empiece aquí
 
-La lógica completa de la tarea está en **[`peticiones.js`](./peticiones.js)**. Ese archivo contiene las tres peticiones, sus validaciones y las tres transacciones de base de datos.
+La lógica completa está dentro de `src/`. Para revisarla rápidamente, siga este orden:
 
-Para una revisión rápida solo hacen falta estos archivos:
+1. [`src/peticiones/application/services/peticiones.service.ts`](./src/peticiones/application/services/peticiones.service.ts): reglas de Petición 1, 2 y 3.
+2. [`src/peticiones/application/ports/`](./src/peticiones/application/ports/): contratos de entrada, persistencia y transacción.
+3. [`src/peticiones/adapters/out/prisma/prisma-unidad-trabajo.adapter.ts`](./src/peticiones/adapters/out/prisma/prisma-unidad-trabajo.adapter.ts): transacción real con `prisma.$transaction`.
+4. [`src/peticiones/adapters/out/prisma/prisma-academico.repository.ts`](./src/peticiones/adapters/out/prisma/prisma-academico.repository.ts): operaciones Prisma (`find`, `upsert`, `count`).
+5. [`src/peticiones/adapters/in/http/peticiones.controller.ts`](./src/peticiones/adapters/in/http/peticiones.controller.ts): endpoints NestJS.
+6. [`prisma/schema.prisma`](./prisma/schema.prisma): tablas y relaciones, conservadas sin cambios funcionales.
 
-1. [`peticiones.js`](./peticiones.js): lógica de Petición 1, 2 y 3.
-2. [`prisma/schema.prisma`](./prisma/schema.prisma): tablas y relaciones de SQLite.
-3. [`server.js`](./server.js): conexión de cada función con su endpoint HTTP.
+El controlador no contiene reglas de negocio y el servicio no importa Prisma. Esa separación permite comprobar la arquitectura hexagonal directamente.
 
-La carpeta `public/` contiene únicamente la interfaz visual. No contiene reglas de negocio.
+Material de revisión y demostración:
 
-## Correspondencia con el PDF
+- [`POSTMAN_GUIDE.md`](./POSTMAN_GUIDE.md): flujo exacto, errores esperados y resultados finales.
+- [`DATABASE_GRAPH.md`](./DATABASE_GRAPH.md): diagrama ER, arquitectura y flujo de las tres transacciones.
+- `GET /`: catálogo JSON de tecnologías, endpoints y archivos clave.
 
-| Orden | Endpoint | Validación o requisito | Acción dentro de la transacción | Resultado esperado |
-|---|---|---|---|---|
-| 1 | `POST /api/peticion1` | Carrera “Desarrollo de Software” | Crear/reutilizar la carrera y asociar Programación 1, Programación 2 y Base de Datos | 1 carrera y 3 materias |
-| 2 | `POST /api/peticion2` | La carrera debe existir | Crear/activar el ciclo 2026-2027, registrar 5 estudiantes y dejar 5 matrículas activas con lugar | 1 ciclo, 5 estudiantes y 5 matrículas |
-| 3 | `POST /api/peticion3` | El ciclo 2026-2027 debe estar activo; debe haber matrículas activas de ese ciclo y carrera; las materias deben existir en la carrera | Asignar un laboratorio específico a cada materia | 3 asignaciones |
+## Peticiones de la consigna
 
-La Petición 2 sigue la explicación del PDF: **la carrera es la validación previa**; el ciclo, los estudiantes y las matrículas son creados o comprobados por la propia petición.
+| Petición | Precondición | Trabajo transaccional | Resultado |
+|---|---|---|---|
+| P1 | Ninguna; se comprueba si la carrera existe | Crear o reutilizar “Desarrollo de Software” y asegurar Programación 1, Programación 2 y Base de Datos | 1 carrera y 3 materias |
+| P2 | La carrera debe existir | Crear/activar el ciclo 2026-2027, asegurar 5 estudiantes y crear matrículas activas con lugar | 1 ciclo, 5 estudiantes y 5 matrículas |
+| P3 | Ciclo activo, matrículas activas y las 3 materias | Asignar un laboratorio a cada materia | 3 asignaciones |
 
-## Dónde están las transacciones
+P2 sigue la explicación del PDF: los estudiantes y las matrículas son resultados de la petición; su única precondición previa es la carrera creada por P1.
 
-Busque `prisma.$transaction` en [`peticiones.js`](./peticiones.js):
+## Cómo funciona la arquitectura
 
-- `ejecutarPeticion1`: carrera y materias se guardan juntas.
-- `ejecutarPeticion2`: ciclo, estudiantes, matrículas y lugares se guardan juntos.
-- `ejecutarPeticion3`: las tres asignaciones de laboratorio se guardan juntas.
+```text
+HTTP (controller)
+       ↓
+Puerto de entrada (PeticionesUseCase)
+       ↓
+PeticionesService  ← reglas de negocio
+       ↓
+UnidadTrabajoPort / RepositorioAcademicoPort
+       ↑
+Adaptadores Prisma
+       ↓
+PrismaService → SQLite
+```
 
-Si ocurre un error, Prisma revierte toda la operación y evita datos incompletos. Se usa `upsert` en los registros relacionados para que repetir los botones de forma secuencial no cree duplicados: crea el registro si falta y lo actualiza o reutiliza si ya existe.
+- `domain/`: datos y constantes, sin NestJS ni Prisma.
+- `application/`: casos de uso y puertos, sin Prisma.
+- `adapters/in/http/`: entrada HTTP de NestJS.
+- `adapters/out/prisma/`: salida a la base de datos.
+- `shared/infrastructure/prisma/`: ciclo de vida de `PrismaClient`.
+- `consultas/`: endpoints auxiliares para consultar datos, estadísticas y reiniciar la demostración.
 
-## Por qué existe la carpeta `prisma`
+Cada método `ejecutarPeticion1/2/3` llama a `unidadTrabajo.ejecutar(...)`. El adaptador abre un único `prisma.$transaction(...)` y entrega un repositorio ligado al mismo `TransactionClient`; si algo falla, Prisma revierte toda la petición.
 
-La carpeta [`prisma/`](./prisma/) **no contiene las peticiones**. Se usa porque Prisma conecta Node.js con SQLite:
+## Por qué `prisma/` está fuera de `src/`
 
-- `schema.prisma`: define tablas, campos, claves foráneas y restricciones únicas.
-- `migrations/`: conserva el SQL necesario para crear la base de datos.
-- `dev.db`: se genera localmente al iniciar el proyecto y no se sube a GitHub.
+Es la ubicación convencional que usa Prisma CLI:
 
-La aplicación usa una sola base SQLite: `prisma/dev.db`.
+- `schema.prisma`: modelos, relaciones y restricciones únicas.
+- `migrations/`: SQL versionado para crear las tablas.
+- `dev.db`: SQLite local generado al iniciar; está ignorado por Git.
 
-## Ejecución
+La carpeta no contiene reglas de negocio. Todo el código fuente ejecutable escrito para la tarea está en archivos `.ts` dentro de `src/`.
+
+## Ejecutar
+
+Requiere Node.js 20 o superior.
 
 ```bash
 npm install
 npm start
 ```
 
-`npm install` prepara Prisma y crea la base si hace falta. `npm start` comprueba de nuevo la base e inicia el servidor. No es necesario crear un archivo `.env`.
+El API queda disponible en `http://localhost:3000`. Ejecute **Petición 1 → Petición 2 → Petición 3** desde Postman, Insomnia o PowerShell:
 
-Como indica el PDF, después de ejecutar `npm install` también puede iniciarse directamente con `node server.js`.
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/peticion1
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/peticion2
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/peticion3
+```
 
-Abra [http://localhost:3000](http://localhost:3000) y ejecute los botones en orden: **Petición 1 → Petición 2 → Petición 3**.
+Durante desarrollo:
 
-Resultados finales esperados:
+```bash
+npm run start:dev
+```
 
-- 1 carrera.
-- 3 materias.
-- 1 ciclo activo.
-- 5 estudiantes.
-- 5 matrículas activas con lugar.
-- 3 asignaciones de laboratorio.
+## Verificar
 
-El botón **Reiniciar BD** permite repetir la demostración desde cero.
+```bash
+npm run typecheck
+npm run build
+npm test
+npm run test:unit
+npm run test:e2e
+npm run db:studio
+```
 
-## Alcance
+Las pruebas comprueban precondiciones, respuestas HTTP 422, rollback real, ejecución completa, relaciones e idempotencia al repetir cada petición.
 
-Este es un prototipo académico con los datos fijos indicados en la tarea. El laboratorio se registra por nombre y capacidad; la consigna no solicita horarios ni control de disponibilidad.
+## Endpoints
+
+- `GET /`
+- `POST /api/peticion1`
+- `POST /api/peticion2`
+- `POST /api/peticion3`
+- `GET /api/data/:entidad`
+- `GET /api/stats`
+- `DELETE /api/reset`
+
+Los tres `POST` no reciben body porque la consigna define datos fijos. Esos datos están tipados y centralizados en `src/peticiones/domain/constants/datos-tarea.ts`; por eso no se agregan DTOs de entrada artificiales.
+
+Los nombres de estudiantes, fechas, lugares y capacidades son constantes deterministas del prototipo: el PDF exige esos datos, pero no fija sus valores concretos.
